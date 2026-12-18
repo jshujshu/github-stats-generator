@@ -1,37 +1,57 @@
 name: Generate Language Stats
 on:
   schedule:
-    - cron: '0 0 * * *' # runs daily at midnight UTC
+    # Daily. Off the hour on purpose: schedules at :00 are the most often delayed or dropped.
+    - cron: '17 3 * * *'
   workflow_dispatch: # allows manual triggering
+
 permissions:
-  contents: write # grants the action permission to write to the repository
+  contents: write # commit the updated card
+  actions: write  # keep this schedule from being auto-disabled
+
+concurrency:
+  group: generate-stats
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
 
       - name: Install dependencies
-        run: |
-          npm install octokit js-base64
+        run: npm install --no-save --no-audit --no-fund octokit
 
+      # GH_TOKEN is a read-only personal access token: it lets the script see
+      # private repos' languages. It is not used for pushing.
       - name: Generate languages card
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: |
-          node top-langs-generator.mjs
+        run: node top-langs-generator.mjs
 
+      # Pushes with the workflow's own GITHUB_TOKEN (saved by actions/checkout).
       - name: Commit and push SVG
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add top-langs.svg
-          git commit -m "Update language stats" || echo "No changes"
-          git push https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ github.repository }}.git
+          if git diff --cached --quiet; then
+            echo "Card unchanged"
+          else
+            git commit -m "Update language stats"
+            git push
+          fi
+
+      # GitHub disables scheduled workflows after 60 days without repo activity,
+      # which happens whenever the card doesn't change. Re-enabling resets that.
+      - name: Keep the schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/generate-stats.yml/enable"

@@ -1,7 +1,6 @@
 // @ts-check
 import { Octokit } from "octokit";
-import { readFileSync, writeFileSync } from "fs";
-import { Base64 } from "js-base64";
+import { writeFileSync } from "fs";
 
 // This script generates an SVG from your GitHub language data.
 // It is designed to be run as a GitHub Action with a GH_TOKEN secret.
@@ -151,4 +150,8 @@ function generateSvg(languages) {
   </svg>`;
 }
 
-generateTopLangsSvg().catch(console.error);
+// Fail the workflow on any error (e.g. an expired token), instead of reporting success.
+generateTopLangsSvg().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
