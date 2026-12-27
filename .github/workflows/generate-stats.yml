@@ -18,22 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      # The uv version must be one whose checksum ships with this setup-uv release.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: npm install --no-save --no-audit --no-fund octokit
+          version: "0.13.12"
+          require-checksums: true
+          enable-cache: false
 
       # GH_TOKEN is a read-only personal access token: it lets the script see
       # private repos' languages. It is not used for pushing.
       - name: Generate languages card
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: node top-langs-generator.mjs
+        run: uv run --locked top_langs_generator.py
 
       # Pushes with the workflow's own GITHUB_TOKEN (saved by actions/checkout).
       - name: Commit and push SVG
