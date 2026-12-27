@@ -10,7 +10,7 @@ This repo is a self-contained automation that generates a dynamic stat card for 
 
 3. **Data Fetching:** The script uses a read-only, fine-grained personal access token (repo secret `GH_TOKEN`, with Metadata: read on all repositories) to call the GitHub API. It fetches a list of all repositories the user has access to, including private and organization-owned ones. This allows a more complete view of a user's languages than other similar tools.  
 
-4. **Processing:** The script processes the user's repo data to calculate their top 5 most-used languages, excluding forks. HTML, Markdown and plain text don't count, and the percentages are shares of what's left. To change that, edit `EXCLUDED` in `top_langs_generator.py`.
+4. **Processing:** The script processes the user's repo data to calculate their top 5 most-used languages, excluding forks. HTML, CSS, Markdown and plain text don't count, and the percentages are shares of what's left. To change that, edit `EXCLUDED` in `top_langs_generator.py`.
 
 5. **Image Generation:** The script then generates an SVG image that displays the user's top 5 most used languages. The theme matches Github's dark theme. 
 

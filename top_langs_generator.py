@@ -21,7 +21,7 @@ PER_PAGE = 100
 TOP = 5
 # Left out of the card and of the total, so percentages are shares of the rest.
 # Use the names GitHub shows in a repo's language bar.
-EXCLUDED = {"HTML", "Markdown", "Text"}
+EXCLUDED = {"CSS", "HTML", "Markdown", "Text"}
 ATTEMPTS = 4
 
 FONT = "Segoe UI,Tahoma,Geneva,Verdana,sans-serif"
