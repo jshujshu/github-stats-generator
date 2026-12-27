@@ -112,7 +112,8 @@ def render_svg(languages):
     title_height = 80
     row_height = 25
     bar_x = padding + 130
-    bar_space = width - 2 * padding - 130
+    label_space = 75  # room for a gap and "100.00%" after the longest bar
+    bar_space = width - padding - bar_x - label_space
     height = title_height + len(languages) * row_height + padding
     text_style = f'font-family="{FONT}" font-size="14" fill="#C3D1D9"'
 
