@@ -19,6 +19,9 @@ API_URL = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 OUTPUT = Path("top-langs.svg")
 PER_PAGE = 100
 TOP = 5
+# Left out of the card and of the total, so percentages are shares of the rest.
+# Use the names GitHub shows in a repo's language bar.
+EXCLUDED = {"HTML", "Markdown", "Text"}
 ATTEMPTS = 4
 
 FONT = "Segoe UI,Tahoma,Geneva,Verdana,sans-serif"
@@ -70,7 +73,10 @@ def fetch_repos(token):
 
 
 def count_languages(repos, login, token):
-    """Add up bytes per language over non-fork repos owned by the user or an organization."""
+    """Add up bytes per language over non-fork repos owned by the user or an organization.
+
+    Languages in EXCLUDED are skipped.
+    """
     sizes = {}
     for repo in repos:
         owner = repo["owner"]
@@ -83,7 +89,8 @@ def count_languages(repos, login, token):
             print(f"Could not fetch languages for a repo: {error}", file=sys.stderr)
             continue
         for language, size in languages.items():
-            sizes[language] = sizes.get(language, 0) + size
+            if language not in EXCLUDED:
+                sizes[language] = sizes.get(language, 0) + size
     return sizes
 
 
